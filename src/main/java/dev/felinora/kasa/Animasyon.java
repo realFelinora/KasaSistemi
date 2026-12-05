@@ -1,6 +1,7 @@
 package dev.felinora.kasa;
 
 import org.bukkit.Bukkit;
+import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
@@ -17,6 +18,7 @@ import java.util.concurrent.ThreadLocalRandom;
 /**
  * Kasa açma animasyonu: ortadaki satırda eşyalar sağdan sola kayar,
  * gittikçe yavaşlar ve ortadaki (13. slot) eşyada durur.
+ * Sade modda (Bedrock Pocket arayüzü) menü açılmaz; ortadaki eşya ekranda başlık olarak döner.
  */
 public final class Animasyon extends BukkitRunnable implements InventoryHolder {
 
@@ -34,13 +36,15 @@ public final class Animasyon extends BukkitRunnable implements InventoryHolder {
     private final List<Odul> serit = new ArrayList<>();
     private final Inventory menu;
     private final int adimSayisi;
+    private final boolean sade;
 
     private int adim = 0;
     private int bekleme = 0;
     private boolean bitti = false;
 
-    Animasyon(KasaSistemi eklenti, Player oyuncu, Kasa kasa, int adimSayisi) {
+    Animasyon(KasaSistemi eklenti, Player oyuncu, Kasa kasa, int adimSayisi, boolean sade) {
         this.eklenti = eklenti;
+        this.sade = sade;
         this.oyuncu = oyuncu;
         this.kasa = kasa;
         this.adimSayisi = adimSayisi;
@@ -59,7 +63,8 @@ public final class Animasyon extends BukkitRunnable implements InventoryHolder {
     }
 
     void baslat() {
-        oyuncu.openInventory(menu);
+        if (sade) basligiGoster();
+        else oyuncu.openInventory(menu);
         runTaskTimer(eklenti, 1L, 1L);
     }
 
@@ -73,6 +78,7 @@ public final class Animasyon extends BukkitRunnable implements InventoryHolder {
         adim++;
         seridiCiz();
         camlariBoya();
+        if (sade) basligiGoster();
         float ton = 0.8f + (adim / (float) adimSayisi) * 1.0f;
         oyuncu.playSound(oyuncu.getLocation(), Sound.UI_BUTTON_CLICK, 0.6f, ton);
 
@@ -100,6 +106,10 @@ public final class Animasyon extends BukkitRunnable implements InventoryHolder {
         oyuncu.playSound(oyuncu.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 1f, 1f);
         oyuncu.playSound(oyuncu.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 1f, 2f);
         eklenti.mesaj(oyuncu, "kazandin", "%kasa%", kasa.isim, "%odul%", kazanan.ad());
+        if (sade) {
+            oyuncu.sendTitle(KasaSistemi.renk("&a&l" + ChatColor.stripColor(kazanan.ad())),
+                    KasaSistemi.renk("&7" + kasa.isim + " &7kasasından çıktı!"), 0, 50, 15);
+        }
 
         if (kasa.yuzde(kazanan) < eklenti.getConfig().getDouble("duyuru-sans-esigi", 5)) {
             String duyuru = eklenti.metin("duyuru", "%oyuncu%", oyuncu.getName(),
@@ -136,6 +146,13 @@ public final class Animasyon extends BukkitRunnable implements InventoryHolder {
             }
             menu.setItem(9 + i, gosterim);
         }
+    }
+
+    /** Sade mod: şeridin ortasındaki eşya başlık, kasa adı alt başlık olarak görünür. */
+    private void basligiGoster() {
+        Odul orta = serit.get(adim + 4);
+        oyuncu.sendTitle(KasaSistemi.renk("&f" + orta.ad()),
+                KasaSistemi.renk("&8» " + kasa.isim + " &8«"), 0, 40, 0);
     }
 
     private void camlariBoya() {

@@ -9,6 +9,17 @@ duyuru-sans-esigi: 5
 # Animasyon kaç adım dönsün? (fazla = daha uzun)
 animasyon-adim: 45
 
+# Bedrock (Geyser + Floodgate) oyuncuları için ayarlar. Floodgate yoksa etkisizdir.
+bedrock:
+  # Telefondaki "Pocket" arayüz menüleri 6 sütun gösterdiği için dönen şerit kayar.
+  # Sade modda menü yerine ekranın ortasında yazıyla dönen bir animasyon oynar.
+  #   pocket  = sadece Pocket arayüz kullananlara (önerilen)
+  #   hepsi   = tüm Bedrock oyuncularına
+  #   kapali  = herkes normal menüyü görür
+  sade-animasyon: pocket
+  # Sol tıkla açılan içerik listesi Bedrock'ta form (pencere) olarak gösterilsin mi?
+  form-onizleme: true
+
 # Ödüllerde:
 #   esya: MALZEME:ADET
 #   isim: (isteğe bağlı) eşyanın özel adı

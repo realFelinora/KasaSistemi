@@ -3,6 +3,7 @@ version: '${version}'
 main: dev.felinora.kasa.KasaSistemi
 api-version: '1.21'
 author: Felinora
+softdepend: [floodgate]
 description: Anahtarlı, animasyonlu Türkçe kasa (sandık) sistemi.
 
 commands:

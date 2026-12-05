@@ -60,6 +60,8 @@ public final class KasaSistemi extends JavaPlugin implements Listener {
     private File veriDosyasi;
     private YamlConfiguration veri;
     private int tik = 0;
+    /** Floodgate yüklü mü? false ise Bedrock sınıfına hiç dokunulmaz. */
+    private boolean floodgate = false;
 
     // ================= Açılış / kapanış =================
 
@@ -71,6 +73,8 @@ public final class KasaSistemi extends JavaPlugin implements Listener {
         veriDosyasi = new File(getDataFolder(), "veri.yml");
         veri = YamlConfiguration.loadConfiguration(veriDosyasi);
 
+        floodgate = getServer().getPluginManager().isPluginEnabled("floodgate");
+        if (floodgate) getLogger().info("Floodgate bulundu: Bedrock desteği açık.");
         ayarlariYukle();
         yerleriYukle();
         getServer().getPluginManager().registerEvents(this, this);
@@ -225,7 +229,8 @@ public final class KasaSistemi extends JavaPlugin implements Listener {
         }
 
         elde.setAmount(elde.getAmount() - 1);
-        Animasyon a = new Animasyon(this, p, kasa, Math.max(15, getConfig().getInt("animasyon-adim", 45)));
+        boolean sade = floodgate && Bedrock.sadeAnimasyon(this, p);
+        Animasyon a = new Animasyon(this, p, kasa, Math.max(15, getConfig().getInt("animasyon-adim", 45)), sade);
         acanlar.put(p.getUniqueId(), a);
         a.baslat();
     }
@@ -298,6 +303,7 @@ public final class KasaSistemi extends JavaPlugin implements Listener {
     }
 
     private void onizlemeAc(Player p, Kasa kasa) {
+        if (floodgate && Bedrock.icerikFormu(this, p, kasa)) return;
         Onizleme h = new Onizleme();
         int boyut = Math.min(54, ((kasa.oduller.size() + 8) / 9) * 9);
         h.menu = Bukkit.createInventory(h, Math.max(9, boyut), renk(kasa.isim + " &8- İçerik"));
