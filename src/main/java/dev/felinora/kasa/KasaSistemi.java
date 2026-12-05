@@ -229,8 +229,8 @@ public final class KasaSistemi extends JavaPlugin implements Listener {
         }
 
         elde.setAmount(elde.getAmount() - 1);
-        boolean sade = floodgate && Bedrock.sadeAnimasyon(this, p);
-        Animasyon a = new Animasyon(this, p, kasa, Math.max(15, getConfig().getInt("animasyon-adim", 45)), sade);
+        boolean pocket = floodgate && Bedrock.pocketDizilim(this, p);
+        Animasyon a = new Animasyon(this, p, kasa, Math.max(15, getConfig().getInt("animasyon-adim", 45)), pocket);
         acanlar.put(p.getUniqueId(), a);
         a.baslat();
     }

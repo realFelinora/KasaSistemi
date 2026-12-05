@@ -1,7 +1,6 @@
 package dev.felinora.kasa;
 
 import org.bukkit.Bukkit;
-import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
@@ -18,7 +17,8 @@ import java.util.concurrent.ThreadLocalRandom;
 /**
  * Kasa açma animasyonu: ortadaki satırda eşyalar sağdan sola kayar,
  * gittikçe yavaşlar ve ortadaki (13. slot) eşyada durur.
- * Sade modda (Bedrock Pocket arayüzü) menü açılmaz; ortadaki eşya ekranda başlık olarak döner.
+ * Bedrock "Pocket" arayüzü menüleri 6 sütun gösterir; bu oyuncular için aynı animasyon
+ * 6 sütuna göre dizilir (şerit 2. satırda 5 eşya, oklar üstünde ve altında).
  */
 public final class Animasyon extends BukkitRunnable implements InventoryHolder {
 
@@ -36,35 +36,41 @@ public final class Animasyon extends BukkitRunnable implements InventoryHolder {
     private final List<Odul> serit = new ArrayList<>();
     private final Inventory menu;
     private final int adimSayisi;
-    private final boolean sade;
+    // Dizilim: şeridin ilk slotu, genişliği, kazananın şeritteki yeri, okların slotları
+    private final int seritBas, seritGen, orta, okUst, okAlt;
 
     private int adim = 0;
     private int bekleme = 0;
     private boolean bitti = false;
 
-    Animasyon(KasaSistemi eklenti, Player oyuncu, Kasa kasa, int adimSayisi, boolean sade) {
+    Animasyon(KasaSistemi eklenti, Player oyuncu, Kasa kasa, int adimSayisi, boolean pocket) {
         this.eklenti = eklenti;
-        this.sade = sade;
+        if (pocket) {
+            // 6 sütunda: 0-5 | 6-11 | 12-17 | 18-23 | 24-26  -> şerit 7..11, orta 9, oklar 3 ve 15
+            seritBas = 7; seritGen = 5; orta = 2; okUst = 3; okAlt = 15;
+        } else {
+            // 9 sütunda: orta satır 9..17, orta 13, oklar 4 ve 22
+            seritBas = 9; seritGen = 9; orta = 4; okUst = 4; okAlt = 22;
+        }
         this.oyuncu = oyuncu;
         this.kasa = kasa;
         this.adimSayisi = adimSayisi;
         this.kazanan = kasa.rastgeleOdul();
 
-        // Şeridi doldur: son adımda ortaya (index adimSayisi + 4) kazanan gelecek.
-        for (int i = 0; i < adimSayisi + 9; i++) serit.add(kasa.rastgeleOdul());
-        serit.set(adimSayisi + 4, kazanan);
+        // Şeridi doldur: son adımda ortaya (index adimSayisi + orta) kazanan gelecek.
+        for (int i = 0; i < adimSayisi + seritGen; i++) serit.add(kasa.rastgeleOdul());
+        serit.set(adimSayisi + orta, kazanan);
 
         menu = Bukkit.createInventory(this, 27, KasaSistemi.renk(kasa.isim));
         camlariBoya();
         ItemStack ok = isimliEsya(Material.HOPPER, "&e▼ Kazanan ▼");
-        menu.setItem(4, ok);
-        menu.setItem(22, isimliEsya(Material.HOPPER, "&e▲ Kazanan ▲"));
+        menu.setItem(okUst, ok);
+        menu.setItem(okAlt, isimliEsya(Material.HOPPER, "&e▲ Kazanan ▲"));
         seridiCiz();
     }
 
     void baslat() {
-        if (sade) basligiGoster();
-        else oyuncu.openInventory(menu);
+        oyuncu.openInventory(menu);
         runTaskTimer(eklenti, 1L, 1L);
     }
 
@@ -78,7 +84,6 @@ public final class Animasyon extends BukkitRunnable implements InventoryHolder {
         adim++;
         seridiCiz();
         camlariBoya();
-        if (sade) basligiGoster();
         float ton = 0.8f + (adim / (float) adimSayisi) * 1.0f;
         oyuncu.playSound(oyuncu.getLocation(), Sound.UI_BUTTON_CLICK, 0.6f, ton);
 
@@ -106,10 +111,6 @@ public final class Animasyon extends BukkitRunnable implements InventoryHolder {
         oyuncu.playSound(oyuncu.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 1f, 1f);
         oyuncu.playSound(oyuncu.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 1f, 2f);
         eklenti.mesaj(oyuncu, "kazandin", "%kasa%", kasa.isim, "%odul%", kazanan.ad());
-        if (sade) {
-            oyuncu.sendTitle(KasaSistemi.renk("&a&l" + ChatColor.stripColor(kazanan.ad())),
-                    KasaSistemi.renk("&7" + kasa.isim + " &7kasasından çıktı!"), 0, 50, 15);
-        }
 
         if (kasa.yuzde(kazanan) < eklenti.getConfig().getDouble("duyuru-sans-esigi", 5)) {
             String duyuru = eklenti.metin("duyuru", "%oyuncu%", oyuncu.getName(),
@@ -122,7 +123,7 @@ public final class Animasyon extends BukkitRunnable implements InventoryHolder {
 
         if (menuyuSonraKapat) {
             // Kazananı vurgula, 2 saniye sonra menüyü kapat.
-            for (int i = 9; i <= 17; i++) if (i != 13) menu.setItem(i, isimliEsya(Material.BLACK_STAINED_GLASS_PANE, " "));
+            for (int i = 0; i < seritGen; i++) if (i != orta) menu.setItem(seritBas + i, isimliEsya(Material.BLACK_STAINED_GLASS_PANE, " "));
             Bukkit.getScheduler().runTaskLater(eklenti, () -> {
                 if (oyuncu.isOnline() && oyuncu.getOpenInventory().getTopInventory().getHolder() == this) {
                     oyuncu.closeInventory();
@@ -134,7 +135,7 @@ public final class Animasyon extends BukkitRunnable implements InventoryHolder {
     boolean bittiMi() { return bitti; }
 
     private void seridiCiz() {
-        for (int i = 0; i < 9; i++) {
+        for (int i = 0; i < seritGen; i++) {
             Odul o = serit.get(adim + i);
             ItemStack gosterim = o.esya.clone();
             ItemMeta meta = gosterim.getItemMeta();
@@ -144,22 +145,15 @@ public final class Animasyon extends BukkitRunnable implements InventoryHolder {
                 meta.setLore(lore);
                 gosterim.setItemMeta(meta);
             }
-            menu.setItem(9 + i, gosterim);
+            menu.setItem(seritBas + i, gosterim);
         }
-    }
-
-    /** Sade mod: şeridin ortasındaki eşya başlık, kasa adı alt başlık olarak görünür. */
-    private void basligiGoster() {
-        Odul orta = serit.get(adim + 4);
-        oyuncu.sendTitle(KasaSistemi.renk("&f" + orta.ad()),
-                KasaSistemi.renk("&8» " + kasa.isim + " &8«"), 0, 40, 0);
     }
 
     private void camlariBoya() {
         ThreadLocalRandom r = ThreadLocalRandom.current();
         for (int i = 0; i < 27; i++) {
-            if (i >= 9 && i <= 17) continue;
-            if (i == 4 || i == 22) continue;
+            if (i >= seritBas && i < seritBas + seritGen) continue;
+            if (i == okUst || i == okAlt) continue;
             menu.setItem(i, isimliEsya(CAMLAR[r.nextInt(CAMLAR.length)], " "));
         }
     }

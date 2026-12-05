@@ -25,9 +25,10 @@ final class Bedrock {
 
     static boolean bedrockMu(Player p) { return oyuncu(p) != null; }
 
-    /** Bu oyuncuya menü yerine yazılı (sade) animasyon mu gösterilmeli? */
-    static boolean sadeAnimasyon(KasaSistemi eklenti, Player p) {
-        String mod = eklenti.getConfig().getString("bedrock.sade-animasyon", "pocket").toLowerCase();
+    /** Bu oyuncuya kasa menüsü 6 sütunluk (Pocket) dizilimle mi gösterilmeli? */
+    static boolean pocketDizilim(KasaSistemi eklenti, Player p) {
+        String mod = eklenti.getConfig().getString("bedrock.pocket-dizilim",
+                eklenti.getConfig().getString("bedrock.sade-animasyon", "pocket")).toLowerCase();
         if (mod.equals("kapali")) return false;
         FloodgatePlayer f = oyuncu(p);
         if (f == null) return false;

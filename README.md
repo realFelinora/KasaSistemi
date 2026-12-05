@@ -17,7 +17,7 @@ Oyuncu doğru anahtarla kasaya sağ tıklar, eşyalar döner, yavaşlar ve rastg
 - Ödül olarak **eşya** (özel isim ve büyülerle) veya **konsol komutu**
 - Menü kapatılsa ya da oyuncu çıksa bile ödül kaybolmaz
 - Tüm mesajlar Türkçe ve `config.yml` üzerinden değiştirilebilir
-- **Bedrock desteği (Geyser + Floodgate):** Telefondaki Pocket arayüzü menüleri 6 sütun gösterdiği için dönen şerit kayıyordu. Artık bu oyunculara menü yerine ekranın ortasında yazıyla dönen bir animasyon oynar, kasa içeriği de Bedrock penceresi (form) olarak açılır. Floodgate yoksa hiçbir şey değişmez.
+- **Bedrock desteği (Geyser + Floodgate):** Telefondaki Pocket arayüzü menüleri 6 sütun gösterdiği için dönen şerit kayıyordu. Artık bu oyunculara aynı animasyon 6 sütuna göre dizilmiş olarak açılır, kasa içeriği de Bedrock penceresi (form) olarak gösterilir. Floodgate yoksa hiçbir şey değişmez.
 
 ## Komutlar
 | Komut | Açıklama | Yetki |
@@ -54,5 +54,5 @@ oduller:
 ## Derleme
 ```sh
 ./gradlew build
-# çıktı: build/libs/KasaSistemi-1.1.0.jar
+# çıktı: build/libs/KasaSistemi-1.1.1.jar
 ```
